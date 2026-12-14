@@ -97,7 +97,6 @@ export function controls({rig,transport,view,renderer,glow,grain,dust,contacts,p
   paint()
   return input
  }
- $('play').onclick=()=>transport.toggle()
  $('restart').onclick=()=>{if(transport.demo)transport.beat=0;else transport.seek(0)}
  if(transport.demo)slider('transport','Tempo',transport,'bpm',52,188)
  else slider('transport','Speed',transport,'speed',.5,1.5,.05,()=>transport.audio.playbackRate=transport.speed)

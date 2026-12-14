@@ -17,17 +17,18 @@ import { light,lacquer,polishedHardware,clock,grain,dust } from './light.js'
 import { groom,breeze,lightFibers,dynamics } from './groom.js'
 const params=new URLSearchParams(location.search)
 const quality=profile(params)
-const progress=document.getElementById('progress')
-function loaded(fraction){progress.style.transform='scaleX('+fraction+')'}
+const loaded=window.stageLoad
 // Let the browser paint milestones between CPU-intensive setup passes.
 const paint=()=>new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)))
-loaded(.15)
+loaded(.13,'Starting the renderer')
+await paint()
 const renderer=new T.WebGPURenderer({antialias:!quality.small,forceWebGL:params.has('gl')})
 renderer.shadowMap.enabled=true
 renderer.shadowMap.type=T.PCFShadowMap
 document.body.append(renderer.domElement)
 await renderer.init()
-loaded(.26)
+loaded(.23,'Loading the band')
+await paint()
 console.log('WebGPU backend',renderer.backend.isWebGPUBackend)
 const scene=new T.Scene(),cam=new T.OrthographicCamera(-512,512,512,-512,2,9200)
 const view={mode:-1,cut:0}
@@ -41,8 +42,10 @@ function resize(){
 }
 const loader=new GLTFLoader()
 const inline=document.getElementById('embeddedBand')
-const band=(inline?await loader.parseAsync(unpack(inline),''):await loader.loadAsync('./band.glb')).scene
-loaded(.44)
+const band=(inline?await loader.parseAsync(unpack(inline),''):await loader.loadAsync('./band.glb',e=>{
+ if(e.lengthComputable&&e.total)loaded(.23+.19*e.loaded/e.total,'Loading the band')
+})).scene
+loaded(.44,'Fluffing the fur')
 await paint()
 scene.add(band);scene.updateMatrixWorld(true)
 const names=new Map()
@@ -71,21 +74,33 @@ band.traverse(o=>{
  if(o.material.name==='DG_Nickel'){o.material.metalness=.44;o.material.emissive.setHex(0xa29384)}
  if(o.userData.pile)coats.push(o)
 })
-for(const o of coats)total+=groom(o,quality.density,quality.steps)
+let slice=performance.now()
+for(const [i,o] of coats.entries()){
+ total+=groom(o,quality.density,quality.steps)
+ if(performance.now()-slice>38){
+  loaded(.44+.15*(i+1)/coats.length,'Fluffing the fur')
+  await paint()
+  slice=performance.now()
+ }
+}
+loaded(.60,'Setting up instruments')
+await paint()
 console.log('Strands',total)
 finishPiano(get("Piano"))
 finishKit(get("Drums"))
 await batchStage(band,get,quality.small)
 budget=frameBudget(renderer,quality,coats,params)
 resize();window.addEventListener('resize',resize)
-loaded(.65)
+loaded(.67,'Lighting the stage')
 await paint()
 const {pipe,glow,sun,contacts,dim}=light(scene,renderer,cam,get('Terrazzo'),quality)
 lightFibers(sun)
 const stageFX=concert(scene,cam,get,quality)
 const rig=performanceRig(get,cam)
+loaded(.76,'Getting the song ready')
+await paint()
 const transport=await recording(params)
-loaded(.83)
+loaded(.83,'Syncing the moves')
 await paint()
 const updatePanel=controls({rig,transport,view,renderer,glow,grain,dust,contacts,params,stageFX})
 let frames=0,last=performance.now()
@@ -172,6 +187,8 @@ function renderAt(seconds,dt=0,captureFps=0,live=false){
  pipe.render()
 }
 if(!transport.demo)dynamics.update(0,0,transport.bpm,0,0)
+loaded(.91,'Warming up the lights')
+await paint()
 // At 120 Hz, leave alternate refreshes free for input and compositing.
 // Compare rAF timestamps so work in the previous callback cannot skew it.
 let lastStamp=-Infinity
@@ -184,8 +201,9 @@ renderer.setAnimationLoop(stamp=>{
  last=now
  renderAt(transport.seconds,dt,0,true)
  if(frames>5)budget.sample(now,gap,performance.now()-now)
- if(++frames===2){
-  loaded(1)
+ if(++frames===1)loaded(.97,'Final sound check')
+ if(frames===2){
+  loaded(1,'Ready to play')
   if(!opening)document.getElementById('load')?.remove()
   console.log('READY')
  }

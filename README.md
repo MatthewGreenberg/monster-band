@@ -1,8 +1,8 @@
-# Dayglow • Zoomba Lala
+# Monster Band
 
 A fuzzy four-piece monster band playing a full song in Three.js (WebGPU, WebGL 2 fallback) with live fur, IK, lasers, fog and camera cuts.
 
-![Dayglow](docs/screenshot.png)
+![Monster Band](docs/screenshot.png)
 
 ## Play
 

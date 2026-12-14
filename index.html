@@ -1,7 +1,15 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Zoomba Lala</title><link rel="icon" href="data:,">
+<title>Monster Band</title>
+<meta name="description" content="A fuzzy monster band playing live in Three.js.">
+<meta property="og:title" content="Monster Band">
+<meta property="og:description" content="A fuzzy monster band playing live in Three.js.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="og.jpg"><link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#221a26;color:#fff5e9;font:14px system-ui,sans-serif}
@@ -18,12 +26,26 @@ canvas{display:block;width:100vw;height:100dvh;touch-action:none}
 #load:before{background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath d='M0 0h180v180H0z' filter='url(%23n)' opacity='.62'/%3E%3C/svg%3E");background-size:180px;mix-blend-mode:soft-light;opacity:.82}
 #load:after{background:radial-gradient(circle at 14% 32%,#fff4c8 1px,transparent 1.8px),radial-gradient(circle at 89% 17%,#ffb58a 1px,transparent 1.7px),radial-gradient(circle at 41% 92%,#ffdaba .6px,transparent 1.3px);background-size:231px 271px,361px 311px,139px 113px;opacity:.55;z-index:-1}
 #jacket{width:min(84vw,89dvh,630px);text-align:center;transform:translateY(-1vh)}
-#tuning{text-transform:uppercase;display:flex;align-items:center;justify-content:center;line-height:1.2}
+#soundcheck{width:min(100%,292px);margin:clamp(22px,6vmin,48px) auto 0}
+#tuning{display:flex;align-items:center;gap:10px;color:#fff5dc;font-size:14px;line-height:22px;font-weight:550}
+#percent{margin-left:auto;font-size:13px;font-variant-numeric:tabular-nums;color:#ffdab3}
+#meter{display:flex;align-items:center;gap:3px;height:21px}
+#meter i{width:3px;background:#ffba8a;height:16px;border-radius:4px;transform:scaleY(.5)}
+#meter i:nth-child(2){height:22px;animation-delay:-.41s}
+#meter i:nth-child(3){height:18px;animation-delay:-.2s}
+#meter i:nth-child(4){height:14px;animation-delay:-.59s}
+#retry{margin-top:14px;padding:10px 18px;border-radius:30px;background:#fff1cf;color:#291832;font-weight:650}
+#notice{color:#ffe1c9;font-size:13px;margin-top:12px;line-height:1.45}
+#notice:empty{display:none}
+@media(max-height:450px){#jacket{width:min(84vw,98dvh)}#soundcheck{margin-top:12px}}
 #lettering{display:block;width:100%;overflow:visible;filter:drop-shadow(0 10px 16px #13032250)}
-#tuning{margin:clamp(26px,6vmin,57px) 0 14px;font-size:11px;font-weight:650;letter-spacing:.23em;padding-left:.23em}
-#trackLoad{margin:auto;width:clamp(128px,27%,184px);background:#fff2dd26;border-radius:5px}
-#progress{height:4px;background:linear-gradient(90deg,#ff836e,#ffde83);border-radius:5px;box-shadow:0 0 10px #ffac6559;transform-origin:left;transform:scaleX(.065);transition:transform .28s ease-out}
+#trackLoad{margin:12px auto 0;background:#fff2dd26;border-radius:5px;overflow:hidden;position:relative}
+#progress{height:4px;background:linear-gradient(90deg,#ff836e,#ffde83);border-radius:5px;box-shadow:0 0 10px #ffac6559;transform-origin:left;transform:scaleX(.06)}
 @media(prefers-reduced-motion:no-preference){
+ #meter i{animation:level .72s ease-in-out infinite alternate}
+ @keyframes level{from{transform:scaleY(.22)}to{transform:scaleY(1)}}
+ #trackLoad:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,#fff5,transparent);animation:scan 1.7s ease-in-out infinite}
+ @keyframes scan{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
  #pupils{animation:glance 3.1s ease-in-out infinite}
  @keyframes glance{0%,16%,88%,100%{transform:translate(0)}33%,48%{transform:translate(8px,-6px)}62%,76%{transform:translate(-5px,7px)}}
 }
@@ -46,6 +68,8 @@ body.entering #deck,body.entering #desk{opacity:0;visibility:hidden;pointer-even
 #deck.idle:not(:focus-within){opacity:0;pointer-events:none}
 #deck :focus-visible{outline:2px solid #fff;outline-offset:3px}
 #listen,#mute{display:grid;place-items:center;padding:0;border-radius:50%;transition:transform .18s,background .18s}
+#listen,#play{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#deck{z-index:2}
 #listen{background:#fff;color:#211c26;width:44px;height:44px;flex:none;box-shadow:0 2px 9px #0002}
 #listen svg{width:22px;fill:currentColor}
 #listen:hover{transform:scale(1.055)}
@@ -79,8 +103,8 @@ body.entering #deck,body.entering #desk{opacity:0;visibility:hidden;pointer-even
 #levelText{min-width:33px}
 
 @media(max-width:620px){
- #deck{width:calc(100vw - 24px);display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:4px 11px;border-radius:27px;padding:12px 16px 6px;bottom:max(12px,env(safe-area-inset-bottom))}
- #listen{width:40px;height:40px}
+ #deck{width:calc(100vw - 24px);display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:4px 11px;border-radius:27px;padding:12px 16px 6px;bottom:max(12px,env(safe-area-inset-bottom))}
+ #listen{width:46px;height:46px}
  #track{width:auto}
  #timeline{grid-column:1/-1;grid-row:2;gap:12px}
  #level{border:0;padding:0;gap:6px}
@@ -91,7 +115,7 @@ body.entering #deck,body.entering #desk{opacity:0;visibility:hidden;pointer-even
 @media(prefers-reduced-motion:reduce){#deck,#listen,#mute{transition:none}}
 </style><link rel="stylesheet" href="/src/session.css"></head>
 <body>
-<div id="load" role="status" aria-label="Zoomba Lala is loading">
+<div id="load" role="status" aria-label="Monster Band is loading">
   <div id="jacket">
     <svg id="lettering" viewBox="-35 -38 850 394" aria-hidden="true">
       <defs>
@@ -101,18 +125,27 @@ body.entering #deck,body.entering #desk{opacity:0;visibility:hidden;pointer-even
         <path id="bee" fill-rule="evenodd" d="M0 25Q0 1 25 1H66C118 1 124 45 98 61C136 83 115 131 70 131H23Q0 131 0 109ZM44 32V51H54C72 51 72 32 54 32ZM44 79V100H58C78 100 77 79 58 79Z"/>
         <path id="ay" fill-rule="evenodd" d="M3 102L39 20C51 -9 91 -8 103 20L138 103C149 133 105 144 97 119L94 110H46L43 119C34 144 -9 132 3 102ZM58 79H83L71 42Z"/>
         <path id="el" d="M0 24C0 -8 50 -8 50 24L49 90L94 89C123 89 122 132 93 132H24Q0 132 0 107Z"/>
+        <path id="en" d="M0 108V26Q0 2 24 2Q38 2 46 16L82 74V26Q82 2 106 2Q130 2 130 26V108Q130 132 106 132Q93 132 85 119L48 60V108Q48 132 24 132Q0 132 0 108Z"/>
+        <path id="es" d="M60 1C90 1 112 12 112 30C112 46 92 48 80 40C72 35 64 33 58 34C50 35 50 44 60 47L84 55C108 63 118 76 118 94C118 118 94 132 60 132C28 132 4 120 4 100C4 84 24 82 36 90C44 96 52 99 60 98C70 97 70 88 62 85L36 77C14 70 2 58 2 40C2 17 26 1 60 1Z"/>
+        <path id="tee" d="M22 2H102Q124 2 124 23Q124 45 102 45H86V110Q86 132 62 132Q38 132 38 110V45H22Q0 45 0 23Q0 2 22 2Z"/>
+        <path id="ee" d="M24 1H86Q108 1 108 19Q108 37 86 37H48V51H76Q96 51 96 67Q96 83 76 83H48V96H86Q108 96 108 114Q108 132 86 132H24Q0 132 0 108V25Q0 1 24 1Z"/>
+        <path id="ar" fill-rule="evenodd" d="M0 25Q0 1 25 1H66C114 1 124 52 92 70L118 101C134 122 104 144 86 124L56 88H48V108Q48 132 24 132Q0 132 0 108ZM48 33V58H60C80 58 80 33 60 33Z"/>
+        <path id="dee" fill-rule="evenodd" d="M0 25Q0 1 25 1H60C100 1 124 30 124 66C124 104 98 131 60 131H25Q0 131 0 107ZM48 36V96H58C74 96 78 82 78 66C78 50 72 36 58 36Z"/>
         <g id="titleArt">
-          <use href="#zee" transform="translate(0 40) rotate(-10 65 60)"/>
-          <use href="#oh" transform="translate(135 17) rotate(-6 65 66)"/>
-          <use href="#oh" transform="translate(259 3) rotate(5 65 66)"/>
-          <use href="#em" transform="translate(388 0) rotate(2 75 65)"/>
-          <use href="#bee" transform="translate(548 13) rotate(7 55 65)"/>
-          <use href="#ay" transform="translate(660 34) rotate(10 70 65)"/>
-          <g transform="translate(117 156) rotate(-3 275 70) scale(1.12)">
-            <use href="#el" transform="rotate(-6 52 65)"/>
-            <use href="#ay" x="104"/>
-            <use href="#el" transform="translate(248 0) rotate(5 52 65)"/>
-            <use href="#ay" transform="translate(355 8) rotate(7 70 65)"/>
+          <g transform="translate(5 22) scale(.82)">
+            <use href="#em" transform="rotate(-8 78 66)"/>
+            <use href="#oh" transform="translate(164 -6) rotate(-4 65 66)"/>
+            <use href="#en" transform="translate(302 -10) rotate(2 65 66)"/>
+            <use href="#es" transform="translate(440 -8) rotate(-3 59 66)"/>
+            <use href="#tee" transform="translate(566 -4) rotate(4 62 66)"/>
+            <use href="#ee" transform="translate(698 2) rotate(-2 54 66)"/>
+            <use href="#ar" transform="translate(814 8) rotate(8 64 66)"/>
+          </g>
+          <g transform="translate(92 152) rotate(-3 300 70) scale(1.12)">
+            <use href="#bee" transform="rotate(-6 59 65)"/>
+            <use href="#ay" x="126"/>
+            <use href="#en" transform="translate(274 0) rotate(4 65 65)"/>
+            <use href="#dee" transform="translate(412 8) rotate(7 62 65)"/>
           </g>
         </g>
         <path id="glimmer" d="M0-30Q2-2 21 0Q2 2 0 30Q-2 2-21 0Q-2-2 0-30"/>
@@ -124,7 +157,7 @@ body.entering #deck,body.entering #desk{opacity:0;visibility:hidden;pointer-even
         <use href="#titleArt" fill="#fff1bd" stroke="#fff1bd" stroke-width="2"/>
       </g>
       <g id="pupils">
-        <use href="#iris" x="211" y="87"/><use href="#iris" x="313" y="73"/>
+        <g transform="translate(193 72) scale(1.05)"><use href="#iris"/></g>
       </g>
       <g fill="#ffcf65">
         <use href="#glimmer" transform="translate(56 246) scale(1.46)"/>
@@ -137,12 +170,57 @@ body.entering #deck,body.entering #desk{opacity:0;visibility:hidden;pointer-even
         <use href="#glimmer" transform="translate(105 -8) scale(.78)"/>
       </g>
     </svg>
-    <div id="tuning">Tuning up</div>
-    <div id="trackLoad"><div id="progress"></div></div>
+    <div id="soundcheck">
+      <div id="tuning"><span id="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="phase">Getting ready</span><span id="percent" aria-hidden="true">6%</span></div>
+      <div id="trackLoad"><div id="progress"></div></div>
+      <div id="notice"></div>
+      <button id="retry" hidden>Try again</button>
+    </div>
   </div>
 </div>
 
+<script>
+(() => {
+ const byId=id=>document.getElementById(id)
+ const retry=byId('retry'),notice=byId('notice')
+ let timer,done=false
+ function delayed(){
+  clearTimeout(timer)
+  timer=setTimeout(()=>{
+   notice.textContent='Still working. First loads can take a little longer on phones.'
+   retry.hidden=false
+  },12000)
+ }
+ function fail(){
+  if(done)return
+  clearTimeout(timer)
+  byId('phase').textContent='The stage couldn’t load'
+  notice.textContent='Check your connection and try again with lighter graphics.'
+  retry.hidden=false
+ }
+ retry.onclick=()=>{
+  const url=new URL(location.href)
+  url.searchParams.set('quality','low')
+  url.searchParams.set('gl','1')
+  location.replace(url.href)
+ }
+ addEventListener('error',e=>{if(e.target===window||e.target.tagName==='SCRIPT')fail()},true)
+ addEventListener('unhandledrejection',fail)
+ window.stageLoad=(fraction,label)=>{
+  if(done)return
+  byId('phase').textContent=label
+  byId('percent').textContent=Math.round(100*fraction)+'%'
+  byId('progress').style.transform='scaleX('+fraction+')'
+  retry.hidden=true
+  notice.textContent=''
+  if(fraction===1){done=true;clearTimeout(timer)}
+  else delayed()
+ }
+ delayed()
+})()
+</script>
 <div id="recording"></div>
+<audio id="songAudio" preload="auto" playsinline hidden></audio>
 <div id="deck" role="group" aria-label="Playback controls" hidden>
 <button id="listen" aria-label="Play Zoomba Lala"></button>
 <div id="track"><strong>Zoomba Lala</strong><small id="section">Intro</small></div>
