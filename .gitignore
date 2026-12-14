@@ -1,0 +1,4 @@
+node_modules/
+dist/
+Dayglow.html
+.DS_Store

@@ -1,0 +1,19 @@
+{
+  "name": "dayglow",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "vite",
+    "test": "node studio/test-quality.mjs && node studio/test-camera.mjs && node studio/test-show.mjs && node studio/test-song.mjs && node studio/test-taps.mjs && node studio/test-bass.mjs 60 && node studio/test-clearance.mjs",
+    "build": "vite build",
+    "preview": "vite preview",
+    "portable": "npm run build && node studio/portable.mjs",
+    "bake": "node studio/bake.mjs && node studio/song-bake.mjs && node studio/camera.mjs"
+  },
+  "description": "Dayglow • a rigged, playable Three.js WebGPU band",
+  "dependencies": {
+    "three": "^0.187.0",
+    "vite": "^7.3.8"
+  },
+  "type": "module",
+  "license": "UNLICENSED"
+}

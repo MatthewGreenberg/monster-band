@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zoomba Lala</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#221a26;color:#fff5e9;font:14px system-ui,sans-serif}
+canvas{display:block;width:100vw;height:100dvh;touch-action:none}
+#load{
+ position:fixed;inset:0;z-index:9;isolation:isolate;overflow:hidden;display:grid;place-items:center;
+ background:radial-gradient(ellipse 68% 75% at 4% 6%,#285477,transparent 85%),
+ radial-gradient(ellipse 60% 60% at 99% 112%,#ff976a,#bb4564 42%,transparent 94%),
+ radial-gradient(ellipse 45% 70% at 6% 110%,#853a68,transparent),
+ radial-gradient(ellipse at 85% 0%,#462a5c,transparent 67%),#1c1535;
+ color:#fff1cd
+}
+#load:after,#load:before{content:"";position:absolute;inset:0;pointer-events:none}
+#load:before{background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath d='M0 0h180v180H0z' filter='url(%23n)' opacity='.62'/%3E%3C/svg%3E");background-size:180px;mix-blend-mode:soft-light;opacity:.82}
+#load:after{background:radial-gradient(circle at 14% 32%,#fff4c8 1px,transparent 1.8px),radial-gradient(circle at 89% 17%,#ffb58a 1px,transparent 1.7px),radial-gradient(circle at 41% 92%,#ffdaba .6px,transparent 1.3px);background-size:231px 271px,361px 311px,139px 113px;opacity:.55;z-index:-1}
+#jacket{width:min(84vw,89dvh,630px);text-align:center;transform:translateY(-1vh)}
+#tuning{text-transform:uppercase;display:flex;align-items:center;justify-content:center;line-height:1.2}
+#lettering{display:block;width:100%;overflow:visible;filter:drop-shadow(0 10px 16px #13032250)}
+#tuning{margin:clamp(26px,6vmin,57px) 0 14px;font-size:11px;font-weight:650;letter-spacing:.23em;padding-left:.23em}
+#trackLoad{margin:auto;width:clamp(128px,27%,184px);background:#fff2dd26;border-radius:5px}
+#progress{height:4px;background:linear-gradient(90deg,#ff836e,#ffde83);border-radius:5px;box-shadow:0 0 10px #ffac6559;transform-origin:left;transform:scaleX(.065);transition:transform .28s ease-out}
+@media(prefers-reduced-motion:no-preference){
+ #pupils{animation:glance 3.1s ease-in-out infinite}
+ @keyframes glance{0%,16%,88%,100%{transform:translate(0)}33%,48%{transform:translate(8px,-6px)}62%,76%{transform:translate(-5px,7px)}}
+}
+
+button,select,input{cursor:pointer;font:inherit;color:inherit;accent-color:#ffc795}
+button{border:0;padding:0;background:none}
+#deck{
+ background:rgba(1,1,1,0.4);color:white;border:1px solid #ffffff30;
+ box-shadow:0 6px 26px #130a231f,inset 0 1px 0 #ffffff0d;
+ -webkit-backdrop-filter:blur(24px) saturate(145%);backdrop-filter:blur(24px) saturate(145%)
+}
+#deck{
+ position:fixed;bottom:max(22px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+ width:min(664px,calc(100vw - 32px));display:flex;align-items:center;gap:15px;
+ padding:10px 21px 10px 11px;border-radius:38px;transition:opacity .25s;user-select:none;
+ font-variant-numeric:tabular-nums;text-shadow:0 1px 4px #0002
+}
+body.entering #deck,body.entering #desk{opacity:0;visibility:hidden;pointer-events:none}
+#deck[hidden]{display:none}
+#deck.idle:not(:focus-within){opacity:0;pointer-events:none}
+#deck :focus-visible{outline:2px solid #fff;outline-offset:3px}
+#listen,#mute{display:grid;place-items:center;padding:0;border-radius:50%;transition:transform .18s,background .18s}
+#listen{background:#fff;color:#211c26;width:44px;height:44px;flex:none;box-shadow:0 2px 9px #0002}
+#listen svg{width:22px;fill:currentColor}
+#listen:hover{transform:scale(1.055)}
+#listen:active,#mute:active{transform:scale(.94)}
+#track{width:106px;min-width:0}
+#deck strong,#section{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#deck strong{font-size:14px;font-weight:650;letter-spacing:-.025em}
+#section{font-size:11px;color:#ffffffcf;margin-top:2px;font-weight:500}
+#timeline,#level{display:flex;align-items:center;gap:11px;font-size:11.5px;font-weight:500}
+#timeline{flex:1;min-width:0}
+#end,#levelText{color:#ffffffdc}
+#deck input{
+ --fill:0%;--rail:linear-gradient(to right,#fff var(--fill),#ffffff47 var(--fill));
+ appearance:none;-webkit-appearance:none;background:transparent;cursor:pointer;min-width:0;
+ height:34px;padding:0;margin:0;touch-action:none;border-radius:8px
+}
+#seek{flex:1}
+#volume{width:78px;--fill:50%}
+#deck input::-webkit-slider-runnable-track{height:4px;border-radius:6px;background:var(--rail)}
+#deck input::-moz-range-track{height:4px;border-radius:6px;background:var(--rail)}
+#deck input::-webkit-slider-thumb{
+ -webkit-appearance:none;width:11px;height:11px;margin-top:-3.5px;border-radius:50%;
+ background:white;box-shadow:0 1px 5px #0003;transition:transform .16s
+}
+#deck input::-moz-range-thumb{width:11px;height:11px;border:none;border-radius:50%;background:white}
+#deck input:is(:hover,:focus-visible,:active)::-webkit-slider-thumb{transform:scale(1.26)}
+#level{gap:9px;border-left:1px solid #ffffff38;padding-left:12px;height:24px}
+#mute{width:30px;height:34px;background:transparent}
+#mute:hover{background:#ffffff1a}
+#mute svg{width:20px;overflow:visible}
+#levelText{min-width:33px}
+
+@media(max-width:620px){
+ #deck{width:calc(100vw - 24px);display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:4px 11px;border-radius:27px;padding:12px 16px 6px;bottom:max(12px,env(safe-area-inset-bottom))}
+ #listen{width:40px;height:40px}
+ #track{width:auto}
+ #timeline{grid-column:1/-1;grid-row:2;gap:12px}
+ #level{border:0;padding:0;gap:6px}
+ #volume{width:clamp(48px,17vw,88px)}
+
+}
+@media(max-width:375px){#levelText{display:none}#deck{padding-inline:12px;column-gap:8px}}
+@media(prefers-reduced-motion:reduce){#deck,#listen,#mute{transition:none}}
+</style><link rel="stylesheet" href="/src/session.css"></head>
+<body>
+<div id="load" role="status" aria-label="Zoomba Lala is loading">
+  <div id="jacket">
+    <svg id="lettering" viewBox="-35 -38 850 394" aria-hidden="true">
+      <defs>
+        <path id="zee" d="M14 23Q8 3 33 2L107 1Q131 1 128 23Q127 33 111 48L66 91L111 86C142 84 140 125 115 127L23 131Q-9 129 7 99L70 40L35 43Q14 46 14 23Z"/>
+        <path id="oh" d="M0 62C0 25 26 0 64 0C103 0 130 26 130 63C130 105 100 132 64 132C23 132 0 103 0 62Z"/>
+        <path id="em" d="M0 109L6 27Q8 2 33 2Q51 1 59 19L78 61L96 19Q104 0 123 2Q147 3 149 28L156 108C160 137 116 142 114 114L111 74L96 112C89 131 67 131 60 112L45 76L42 113C40 140 -2 138 0 109Z"/>
+        <path id="bee" fill-rule="evenodd" d="M0 25Q0 1 25 1H66C118 1 124 45 98 61C136 83 115 131 70 131H23Q0 131 0 109ZM44 32V51H54C72 51 72 32 54 32ZM44 79V100H58C78 100 77 79 58 79Z"/>
+        <path id="ay" fill-rule="evenodd" d="M3 102L39 20C51 -9 91 -8 103 20L138 103C149 133 105 144 97 119L94 110H46L43 119C34 144 -9 132 3 102ZM58 79H83L71 42Z"/>
+        <path id="el" d="M0 24C0 -8 50 -8 50 24L49 90L94 89C123 89 122 132 93 132H24Q0 132 0 107Z"/>
+        <g id="titleArt">
+          <use href="#zee" transform="translate(0 40) rotate(-10 65 60)"/>
+          <use href="#oh" transform="translate(135 17) rotate(-6 65 66)"/>
+          <use href="#oh" transform="translate(259 3) rotate(5 65 66)"/>
+          <use href="#em" transform="translate(388 0) rotate(2 75 65)"/>
+          <use href="#bee" transform="translate(548 13) rotate(7 55 65)"/>
+          <use href="#ay" transform="translate(660 34) rotate(10 70 65)"/>
+          <g transform="translate(117 156) rotate(-3 275 70) scale(1.12)">
+            <use href="#el" transform="rotate(-6 52 65)"/>
+            <use href="#ay" x="104"/>
+            <use href="#el" transform="translate(248 0) rotate(5 52 65)"/>
+            <use href="#ay" transform="translate(355 8) rotate(7 70 65)"/>
+          </g>
+        </g>
+        <path id="glimmer" d="M0-30Q2-2 21 0Q2 2 0 30Q-2 2-21 0Q-2-2 0-30"/>
+        <g id="iris"><ellipse rx="32" ry="36" fill="#241536"/><circle cx="-9" cy="-13" r="7" fill="#fffbea"/></g>
+      </defs>
+      <g stroke-linejoin="round">
+        <use href="#titleArt" y="18" fill="#7b254c" stroke="#7b254c" stroke-width="11"/>
+        <use href="#titleArt" y="10" fill="#ff785d" stroke="#ff785d" stroke-width="9"/>
+        <use href="#titleArt" fill="#fff1bd" stroke="#fff1bd" stroke-width="2"/>
+      </g>
+      <g id="pupils">
+        <use href="#iris" x="211" y="87"/><use href="#iris" x="313" y="73"/>
+      </g>
+      <g fill="#ffcf65">
+        <use href="#glimmer" transform="translate(56 246) scale(1.46)"/>
+        <use href="#glimmer" transform="translate(756 245) scale(.93)"/>
+        <use href="#glimmer" transform="translate(626 -11) scale(.64)"/>
+      </g>
+      <g fill="#fff0d0">
+        <use href="#glimmer" transform="translate(91 211) scale(.59)"/>
+        <use href="#glimmer" transform="translate(713 281) scale(.62)"/>
+        <use href="#glimmer" transform="translate(105 -8) scale(.78)"/>
+      </g>
+    </svg>
+    <div id="tuning">Tuning up</div>
+    <div id="trackLoad"><div id="progress"></div></div>
+  </div>
+</div>
+
+<div id="recording"></div>
+<div id="deck" role="group" aria-label="Playback controls" hidden>
+<button id="listen" aria-label="Play Zoomba Lala"></button>
+<div id="track"><strong>Zoomba Lala</strong><small id="section">Intro</small></div>
+<div id="timeline"><span id="counter">0:00</span>
+<input id="seek" type="range" min="0" max="168.52" value="0" step=".01" aria-label="Song position">
+<span id="end">2:48</span></div>
+<div id="level">
+<button id="mute" aria-label="Mute" title="Mute">
+<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/>
+<path id="waves" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>
+</svg>
+</button>
+<input id="volume" type="range" min="0" max="100" step="1" value="50" aria-label="Volume">
+<output id="levelText" for="volume">50%</output>
+</div>
+</div>
+<div id="desk" hidden>
+<button id="toggle" aria-expanded="false" aria-controls="mix"><svg class="ic tune" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg><span>Session</span></button>
+<section id="mix" aria-label="Session" hidden>
+ <header>
+  <h1>Session</h1>
+  <button class="round" id="restart" aria-label="Rewind" title="Back to start"><svg class="ic rewind" aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M4 5q0-1 1-1h1q1 0 1 1v14q0 1-1 1H5q-1 0-1-1ZM9 13q-1.5-1 0-2L19 4q1.5-1 1.5 1v14q0 2-1.5 1Z"/></svg></button>
+  <button class="round" id="play" aria-label="Play" title="Play"><svg class="ic play" aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6.5 4.7Q6.5 2.4 8.5 3.6L21 11Q22.5 12 21 13L8.5 20.4Q6.5 21.6 6.5 19.3Z"/></svg><svg class="ic pause" aria-hidden="true" viewBox="0 0 24 24"><path stroke-width="4.5" d="M7.5 5.5v13m9-13v13"/></svg></button>
+  <button class="round" id="dismiss" aria-label="Close session" title="Close session (Esc)"><svg class="ic cross" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+ </header>
+ <div role="tablist" aria-label="Session controls">
+  <button role="tab" id="tab-playback" aria-controls="playback" aria-selected="true" tabindex="0"><svg class="ic wave" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/></svg>Playback</button><button role="tab" id="tab-lights" aria-controls="lights" aria-selected="false" tabindex="-1"><svg class="ic spark" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5c1 6 2 7 7 8-5 1-6 2-7 8-1-6-2-7-7-8 5-1 6-2 7-8ZM18 2v7m-3.5-3.5h7M19 16v4m-2-2h4"/></svg>Lights</button><button role="tab" id="tab-stagePanel" aria-controls="stagePanel" aria-selected="false" tabindex="-1"><svg class="ic stage" aria-hidden="true" viewBox="0 0 24 24"><path d="m3 13 9 5 9-5M3 17l9 5 9-5M2 8l10-6 10 6-10 6Z"/></svg>Stage</button>
+ </div>
+ <div id="panes">
+  <div id="playback" role="tabpanel" aria-labelledby="tab-playback">
+   <h2>Camera</h2>
+   <div id="camera" aria-label="Camera view" role="group">
+    <div class="pair">
+     <button id="home" data-mode="-1" title="Automatic cuts (0)"><svg class="ic movie" aria-hidden="true" viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="13.5" height="13" rx="3"/><path d="m16 10 5.5-3v10L16 14Z"/></svg>Music video</button>
+     <button data-mode="0" title="Full band (W)"><svg class="ic band" aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.3"/><path d="M2 19v-1c0-5.5 14-5.5 14 0v1M16 5a3 3 0 0 1 0 6m2 3c2 .5 4 1.5 4 4v1"/></svg>Full band</button>
+    </div>
+    <div class="portraits">
+     <button data-mode="1" title="Vocals solo (1)"><img alt="">Vocals</button>
+     <button data-mode="2" title="Keys solo (2)"><img alt="">Keys</button>
+     <button data-mode="3" title="Bass solo (3)"><img alt="">Bass</button>
+     <button data-mode="4" title="Drums solo (4)"><img alt="">Drums</button>
+    </div>
+   </div>
+   <h2 class="divider">Performance<button id="resetMix" class="quiet" title="Reset performance" aria-label="Reset performance"><svg class="ic reset" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8 8 0 1 1 1 6"/></svg>Reset</button></h2>
+   <div id="transport"></div>
+  </div>
+  <div id="lights" role="tabpanel" aria-labelledby="tab-lights" hidden>
+   <div id="fx">
+    <h2>Light &amp; texture<button id="resetFX" class="quiet" title="Reset lights and effects" aria-label="Reset lights and effects"><svg class="ic reset" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8 8 0 1 1 1 6"/></svg>Reset</button></h2>
+    <div id="surface"></div>
+    <h2 class="divider">Stage effects</h2>
+    <div id="atmosphere"></div>
+   </div>
+  </div>
+  <div id="stagePanel" role="tabpanel" aria-labelledby="tab-stagePanel" hidden>
+   <div class="subhead"><label for="player">Player</label>
+    <select id="player"><option value="Vox">Vocals</option><option>Keys</option><option>Bass</option><option>Drums</option></select>
+    <button id="clear" class="quiet" title="Reset player" aria-label="Reset player"><svg class="ic reset" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8 8 0 1 1 1 6"/></svg>Reset</button>
+   </div>
+   <div id="layout"></div>
+   <div class="subhead divider"><label for="hand">Wrist</label>
+    <select id="hand"><option value="L">Left</option><option value="R">Right</option></select>
+   </div>
+   <div id="pose"></div>
+   <small id="reach" role="status"></small>
+   <div class="pair"><button id="save"><svg class="ic save" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>Save pose</button>
+   <button id="restore"><svg class="ic load" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>Load pose</button></div><input type="file" id="json" accept=".json" hidden>
+  </div>
+  <div id="tips" hidden>
+   <h2>On stage</h2>
+   <p>Move the pointer or drag to look around. Tap a player to make them bounce. Brush the fur, horns or beanie, or run a finger over the keys and cymbals.</p>
+   <h2 class="divider">Shortcuts</h2>
+   <div class="shortcut">Play or pause<kbd>Space</kbd></div>
+   <div class="shortcut">Music video<kbd>0</kbd></div>
+   <div class="shortcut">Full band<kbd>W</kbd></div>
+   <div class="shortcut">Vocals, keys, bass, drums<kbd>1–4</kbd></div>
+   <div class="shortcut">Hide or show controls<kbd>H</kbd></div>
+   <div class="shortcut">Close session<kbd>Esc</kbd></div>
+  </div>
+ </div>
+ <footer><button id="guide" aria-expanded="false" aria-controls="tips"><svg class="ic keyboard" aria-hidden="true" viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="3"/><path d="M6 9h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M6 12h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M9 15h6"/></svg><span>Controls &amp; shortcuts</span></button><small id="backend"></small></footer>
+</section>
+</div>
+<script type="module" src="/src/main.js"></script></body></html>
